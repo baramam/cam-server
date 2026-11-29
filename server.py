@@ -1,6 +1,5 @@
 import asyncio
 import websockets
-import base64
 import time
 from flask import Flask, render_template_string, Response
 import threading
@@ -37,14 +36,15 @@ def video_feed():
 async def handle_ws(websocket):
     global latest_frame
     async for message in websocket:
-        latest_frame = message  # Получаем кадр в байтах
+        latest_frame = message
 
-start_server = websockets.serve(handle_ws, "0.0.0.0", 10000)
+async def main_ws():
+    async with websockets.serve(handle_ws, "0.0.0.0", 10000):
+        await asyncio.Future() # Бесконечное ожидание
 
 def run_flask():
     app.run(host='0.0.0.0', port=8080)
 
 if __name__ == "__main__":
     threading.Thread(target=run_flask).start()
-    asyncio.get_event_loop().run_until_complete(start_server)
-    asyncio.get_event_loop().run_forever()
+    asyncio.run(main_ws())

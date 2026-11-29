@@ -1,8 +1,9 @@
 import asyncio
 import websockets
 import time
-from flask import Flask, render_template_string, Response
 import threading
+import os
+from flask import Flask, render_template_string, Response
 
 app = Flask(__name__)
 latest_frame = None
@@ -39,18 +40,20 @@ async def handle_ws(websocket):
         latest_frame = message
 
 async def main_ws():
-    async with websockets.serve(handle_ws, "0.0.0.0", 10000):
+    # Render по умолчанию дает порт 10000 для WebSocket
+    port = 10000
+    async with websockets.serve(handle_ws, "0.0.0.0", port):
+        print(f"WebSocket server running on port {port}")
         await asyncio.Future()
 
-def run_flask():
-    # Запускаем Flask на 8080
-    app.run(host='0.0.0.0', port=8080)
+# Запускаем WebSocket в фоновом потоке
+def run_ws():
+    asyncio.run(main_ws())
 
 if __name__ == "__main__":
-    # Запускаем Flask в отдельном потоке
-    flask_thread = threading.Thread(target=run_flask)
-    flask_thread.daemon = True
-    flask_thread.start()
+    # Запускаем WebSocket
+    threading.Thread(target=run_ws, daemon=True).start()
     
-    # Запускаем WebSocket сервер в основном потоке
-    asyncio.run(main_ws())
+    # Запускаем Flask на порту, который даст Render (или 8080)
+    port = int(os.environ.get("PORT", 8080))
+    app.run(host='0.0.0.0', port=port)

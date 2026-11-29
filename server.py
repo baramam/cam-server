@@ -11,9 +11,9 @@ HTML = """
 <!DOCTYPE html>
 <html>
 <head><title>Live Cam</title></head>
-<body style="background:black; text-align:center;">
-    <h1 style="color:red;">Live Camera Feed</h1>
-    <img src="/video_feed" style="max-width: 100%; height: auto;">
+<body style="background:black; text-align:center; color:red;">
+    <h1>Live Camera Feed</h1>
+    <img src="/video_feed" style="max-width: 100%; height: auto; margin-top: 20px;">
 </body>
 </html>
 """
@@ -40,11 +40,17 @@ async def handle_ws(websocket):
 
 async def main_ws():
     async with websockets.serve(handle_ws, "0.0.0.0", 10000):
-        await asyncio.Future() # Бесконечное ожидание
+        await asyncio.Future()
 
 def run_flask():
+    # Запускаем Flask на 8080
     app.run(host='0.0.0.0', port=8080)
 
 if __name__ == "__main__":
-    threading.Thread(target=run_flask).start()
+    # Запускаем Flask в отдельном потоке
+    flask_thread = threading.Thread(target=run_flask)
+    flask_thread.daemon = True
+    flask_thread.start()
+    
+    # Запускаем WebSocket сервер в основном потоке
     asyncio.run(main_ws())

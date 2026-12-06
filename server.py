@@ -4,7 +4,7 @@ import time
 import threading
 import os
 import base64
-from flask import Flask, render_template_string
+from flask import Flask, render_template_string, request
 
 app = Flask(__name__)
 latest_frame = None
@@ -33,6 +33,12 @@ HTML = """
 def index():
     return render_template_string(HTML)
 
+@app.route('/upload', methods=['POST'])
+def upload():
+    global latest_frame
+    latest_frame = request.data
+    return "OK", 200
+
 @app.route('/get_frame')
 def get_frame():
     global latest_frame
@@ -46,7 +52,7 @@ async def handle_ws(websocket, path=None):
         latest_frame = message
 
 async def main_ws():
-    # Слушаем 8080 (внутренний порт)
+    # WebSocket на 8080 (внутренний порт, чтобы не конфликтовать)
     async with websockets.serve(handle_ws, "0.0.0.0", 8080):
         print("WebSocket server on 8080")
         await asyncio.Future()
@@ -55,9 +61,10 @@ def run_ws():
     asyncio.run(main_ws())
 
 if __name__ == "__main__":
-    # WebSocket в отдельном потоке
+    # WebSocket в фоне
     threading.Thread(target=run_ws, daemon=True).start()
     
     # Flask на порту Render (10000)
     port = int(os.environ.get("PORT", 10000))
+    print(f"Flask running on port {port}")
     app.run(host='0.0.0.0', port=port)

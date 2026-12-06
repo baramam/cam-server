@@ -34,26 +34,25 @@ def video_feed():
             time.sleep(0.05)
     return Response(generate(), mimetype='multipart/x-mixed-replace; boundary=frame')
 
-async def handle_ws(websocket):
+async def handle_ws(websocket, path=None):
     global latest_frame
     async for message in websocket:
         latest_frame = message
 
 async def main_ws():
-    # Render по умолчанию дает порт 10000 для WebSocket
-    port = 10000
-    async with websockets.serve(handle_ws, "0.0.0.0", port):
-        print(f"WebSocket server running on port {port}")
+    # Запускаем WebSocket на порту 10000 (как требует Render)
+    async with websockets.serve(handle_ws, "0.0.0.0", 10000):
+        print("WebSocket server running on port 10000")
         await asyncio.Future()
 
-# Запускаем WebSocket в фоновом потоке
 def run_ws():
     asyncio.run(main_ws())
 
 if __name__ == "__main__":
-    # Запускаем WebSocket
+    # Запускаем WebSocket в фоне
     threading.Thread(target=run_ws, daemon=True).start()
     
-    # Запускаем Flask на порту, который даст Render (или 8080)
+    # Запускаем Flask на порту, который даст Render (обычно 10000 или 8080)
     port = int(os.environ.get("PORT", 8080))
+    print(f"Flask running on port {port}")
     app.run(host='0.0.0.0', port=port)

@@ -40,9 +40,9 @@ async def handle_ws(websocket, path=None):
         latest_frame = message
 
 async def main_ws():
-    # Запускаем WebSocket на порту 10000 (как требует Render)
-    async with websockets.serve(handle_ws, "0.0.0.0", 10000):
-        print("WebSocket server running on port 10000")
+    # WebSocket слушает 8080 (внутренний порт)
+    async with websockets.serve(handle_ws, "0.0.0.0", 8080):
+        print("WebSocket server running on port 8080")
         await asyncio.Future()
 
 def run_ws():
@@ -52,7 +52,7 @@ if __name__ == "__main__":
     # Запускаем WebSocket в фоне
     threading.Thread(target=run_ws, daemon=True).start()
     
-    # Запускаем Flask на порту, который даст Render (обычно 10000 или 8080)
-    port = int(os.environ.get("PORT", 8080))
+    # Flask слушает порт, который даст Render (10000)
+    port = int(os.environ.get("PORT", 10000))
     print(f"Flask running on port {port}")
     app.run(host='0.0.0.0', port=port)
